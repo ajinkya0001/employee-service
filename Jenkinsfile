@@ -7,12 +7,17 @@ pipeline {
     stages {
 
         stage('Checkout Source') {
-
             steps {
+                checkout scm
+            }
+        }
 
-                git branch: 'main',
-                    credentialsId: 'github-creds',
-                    url: 'https://github.com/ajinkya0001/employee-service.git'
+        stage('Branch Information') {
+            steps {
+                echo "======================================"
+                echo "Branch Name : ${env.BRANCH_NAME}"
+                echo "Build Number: ${env.BUILD_NUMBER}"
+                echo "======================================"
             }
         }
 
@@ -27,6 +32,11 @@ pipeline {
         }
 
         stage('Build Docker Image') {
+
+            when {
+                branch 'main'
+            }
+
             steps {
                 sh '''
                     docker build -t employee-service:${BUILD_NUMBER} .
@@ -35,6 +45,11 @@ pipeline {
         }
 
         stage('Login to Amazon ECR') {
+
+            when {
+                branch 'main'
+            }
+
             environment {
                 AWS_REGION = 'ap-south-1'
                 AWS_ACCOUNT_ID = '188217590021'
@@ -51,6 +66,11 @@ pipeline {
         }
 
         stage('Tag Docker Image') {
+
+            when {
+                branch 'main'
+            }
+
             environment {
                 AWS_REGION = 'ap-south-1'
                 AWS_ACCOUNT_ID = '188217590021'
@@ -66,6 +86,11 @@ pipeline {
         }
 
         stage('Push Docker Image') {
+
+            when {
+                branch 'main'
+            }
+
             environment {
                 AWS_REGION = 'ap-south-1'
                 AWS_ACCOUNT_ID = '188217590021'
@@ -80,6 +105,11 @@ pipeline {
         }
 
         stage('Update ECS Service') {
+
+            when {
+                branch 'main'
+            }
+
             environment {
                 AWS_REGION = 'ap-south-1'
                 ECS_CLUSTER = 'employee-cluster'
@@ -100,6 +130,11 @@ pipeline {
         }
 
         stage('Wait for ECS Stability') {
+
+            when {
+                branch 'main'
+            }
+
             environment {
                 AWS_REGION = 'ap-south-1'
                 ECS_CLUSTER = 'employee-cluster'
@@ -127,6 +162,20 @@ pipeline {
                 '''
             }
         }
+    }
 
+    post {
+
+        success {
+            echo "Build completed successfully."
+        }
+
+        failure {
+            echo "Build failed."
+        }
+
+        always {
+            cleanWs()
+        }
     }
 }
