@@ -17,9 +17,7 @@ public class EmployeeController {
         return List.of(
                 new Employee(1L, "Ajinkya 🚀 CI/CD Build #2 new VErsion", "Senior DevOps"),
                 new Employee(2L, "GitHub Webhook Triggered", "Jenkins"),
-                new Employee(2L, "GitHub Webhook Triggered", "Jenkins"),
-                new Employee(3L, "Rolling Deployment Successful", "Amazon ECS"),                new Employee(3L, "Rolling Deployment Successful", "Amazon ECS")
-                
+                new Employee(3L, "Rolling Deployment Successful", "Amazon ECS")
         );
     }
 
