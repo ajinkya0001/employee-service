@@ -143,14 +143,36 @@ pipeline {
 
             steps {
                 sh '''
-                    echo "Waiting for ECS deployment to complete..."
+                echo "======================================"
+                echo "Waiting for ECS Deployment..."
+                echo "======================================"
 
-                    aws ecs wait services-stable \
+                ATTEMPTS=40
+
+                while [ $ATTEMPTS -gt 0 ]
+                do
+                    STATUS=$(aws ecs describe-services \
                         --cluster $ECS_CLUSTER \
                         --services $ECS_SERVICE \
-                        --region $AWS_REGION
+                        --region $AWS_REGION \
+                        --query "services[0].deployments[?status=='PRIMARY'].rolloutState" \
+                        --output text)
 
-                    echo "Deployment completed successfully."
+                    echo "Current Rollout State : $STATUS"
+
+                    if [ "$STATUS" = "COMPLETED" ]; then
+                        echo "Deployment completed successfully."
+                        exit 0
+                    fi
+
+                    echo "Waiting 15 seconds..."
+                    sleep 15
+
+                    ATTEMPTS=$((ATTEMPTS-1))
+                done
+
+                echo "Deployment did not complete in expected time."
+                exit 1
                 '''
             }
         }
