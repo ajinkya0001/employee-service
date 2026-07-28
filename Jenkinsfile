@@ -4,6 +4,14 @@ pipeline {
         label 'linux'
     }
 
+    parameters {
+        booleanParam(
+            name: 'DEPLOY',
+            defaultValue: true,
+            description: 'Deploy application to ECS?'
+        )
+    }
+
     stages {
 
         stage('Checkout Source') {
@@ -34,7 +42,10 @@ pipeline {
         stage('Build Docker Image') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             steps {
@@ -47,7 +58,10 @@ pipeline {
         stage('Login to Amazon ECR') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             environment {
@@ -68,7 +82,10 @@ pipeline {
         stage('Tag Docker Image') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             environment {
@@ -88,7 +105,10 @@ pipeline {
         stage('Push Docker Image') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             environment {
@@ -107,7 +127,10 @@ pipeline {
         stage('Update ECS Service') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             environment {
@@ -132,7 +155,10 @@ pipeline {
         stage('Wait for ECS Stability') {
 
             when {
-                branch 'main'
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
             }
 
             environment {
