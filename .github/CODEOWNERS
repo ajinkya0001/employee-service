@@ -1,0 +1,14 @@
+# Jenkins
+/Jenkinsfile @ajinkya0001
+
+# Source Code
+/src/ @ajinkya0001
+
+# Docker
+/Dockerfile @ajinkya0001
+
+# Gradle
+/build.gradle @ajinkya0001
+
+# GitHub
+/.github/ @ajinkya0001
