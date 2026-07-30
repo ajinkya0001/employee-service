@@ -202,10 +202,64 @@ pipeline {
                 '''
             }
         }
+        
+        stage('Cleanup ECR Repository') {
+
+            when {
+                allOf {
+                    branch 'main'
+                    expression { params.DEPLOY }
+                }
+            }
+
+            environment {
+                AWS_REGION = 'ap-south-1'
+                ECR_REPOSITORY = 'employee-service'
+            }
+
+            steps {
+                sh '''
+                    echo "======================================"
+                    echo "Cleaning old ECR Images"
+                    echo "======================================"
+
+                    aws ecr describe-images \
+                        --repository-name $ECR_REPOSITORY \
+                        --region $AWS_REGION \
+                        --query 'sort_by(imageDetails,&imagePushedAt)[].imageDigest' \
+                        --output text | tr '\\t' '\\n' > digests.txt
+
+                    TOTAL=$(wc -l < digests.txt)
+
+                    echo "Total Images : $TOTAL"
+
+                    if [ "$TOTAL" -le 1 ]; then
+                        echo "Only one image exists. Nothing to delete."
+                        exit 0
+                    fi
+
+                    DELETE_COUNT=$((TOTAL-1))
+
+                    head -n $DELETE_COUNT digests.txt | while read DIGEST
+                    do
+                        echo "Deleting Image : $DIGEST"
+
+                        aws ecr batch-delete-image \
+                            --repository-name $ECR_REPOSITORY \
+                            --region $AWS_REGION \
+                            --image-ids imageDigest=$DIGEST
+                    done
+
+                    echo "Repository Cleanup Completed."
+                '''
+            }
+        }
 
         stage('Cleanup') {
             steps {
                 sh '''
+                    docker image rm -f employee-service:${BUILD_NUMBER} || true
+
                     docker image prune -af
                 '''
             }
