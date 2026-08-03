@@ -1,7 +1,7 @@
 pipeline {
 
     agent {
-        label 'linux'
+        label 'employee-agent'
     }
 
     parameters {
