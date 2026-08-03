@@ -18,13 +18,15 @@ public class EmployeeController {
                 new Employee(1L, "Ajinkya 🚀 CI/CD Build #2 new VErsion", "Senior DevOps"),
                 new Employee(2L, "GitHub Webhook Triggered", "Jenkins"),
                 new Employee(3L, "Rolling Deployment Successful", "Amazon ECS"),
-                new Employee(4L, "Feature/Login branch testing", "Devops Testing")
+                new Employee(4L, "Feature/Login branch testing", "Devops Testing"),
+                new Employee(5L, "Testing a ECR older images deletion", "ECR Testing")
         );
     }
 
     @GetMapping("/version")
     public String version() {
         return "Employee Service Version 6 Of the Application | Deployed at: " + LocalDateTime.now();
+
     }
     @GetMapping("/deployment")
     public String deployment() {
