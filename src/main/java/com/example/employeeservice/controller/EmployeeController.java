@@ -26,7 +26,10 @@ public class EmployeeController {
     @GetMapping("/version")
     public String version() {
         return "Employee Service Version 6 Of the Application | Deployed at: " + LocalDateTime.now();
+<<<<<<< HEAD
 
+=======
+>>>>>>> 3a5fb5a (Rolling Deployment : version 6)
     }
     @GetMapping("/deployment")
     public String deployment() {
